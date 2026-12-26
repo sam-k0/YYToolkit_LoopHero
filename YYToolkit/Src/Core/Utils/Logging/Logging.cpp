@@ -3,9 +3,12 @@
 #include "../../SDK/FwdDecls/FwdDecls.hpp"
 #include "Logging.hpp"
 #include <Windows.h>
+#include <mutex>
 
 namespace Utils::Logging
 {
+	static std::mutex g_ConsoleMutex;
+
 	std::string ParseVA(const char* fmt, va_list Args)
 	{
 		const static size_t MaxStringLength = 1024;
@@ -42,6 +45,7 @@ namespace Utils::Logging
 			sFileName = sFileName.substr(LastSlashPos + 1);
 		}
 		
+		std::lock_guard<std::mutex> lock(g_ConsoleMutex);
 		SetPrintColor(CLR_DEFAULT);
 		printf("[");
 		SetPrintColor(CLR_BLUE);
@@ -92,6 +96,7 @@ namespace Utils::Logging
 		auto String = ParseVA(fmt, vaArgs);
 		va_end(vaArgs);
 
+		std::lock_guard<std::mutex> lock(g_ConsoleMutex);
 		SetPrintColor(C);
 		printf("%s\n", String.c_str());
 		SetPrintColor(CLR_DEFAULT);
@@ -104,6 +109,7 @@ namespace Utils::Logging
 		auto String = ParseVA(fmt, vaArgs);
 		va_end(vaArgs);
 
+		std::lock_guard<std::mutex> lock(g_ConsoleMutex);
 		SetPrintColor(C);
 		printf("%s", String.c_str());
 		SetPrintColor(CLR_DEFAULT);
